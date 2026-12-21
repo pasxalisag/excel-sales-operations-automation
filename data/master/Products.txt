@@ -1,0 +1,6 @@
+ProductID	ProductName	Category	Brand	StandardPriceCents	ProductStatus
+P-001	Vitamin C 30 tablets	Vitamins	AlbaLeaf	895	ACTIVE
+P-002	Vitamin D3 60 capsules	Vitamins	AlbaLeaf	1250	ACTIVE
+P-003	Magnesium 60 tablets	Minerals	TerraArc	1495	ACTIVE
+P-004	Omega-3 90 softgels	Fatty Acids	Marivelle	2240	ACTIVE
+P-005	Daily Multivitamin 120 tablets	Vitamins	AlbaLeaf	3575	ACTIVE

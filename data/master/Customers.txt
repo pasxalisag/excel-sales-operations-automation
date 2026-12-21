@@ -1,0 +1,9 @@
+CustomerID	CustomerName	Region	SalesChannel	CustomerStatus
+C-001	Amber Hill Pharmacy	Attica	Pharmacy	ACTIVE
+C-002	North Quay Distribution	Central Macedonia	Wholesaler	ACTIVE
+C-003	Olive Path Online	Attica	E-Shop	ACTIVE
+C-004	Pine Arch Pharmacy	Thessaly	Pharmacy	ACTIVE
+C-005	Silver Shore Stores	Crete	Retail Chain	ACTIVE
+C-006	Juniper Lane Pharmacy	Epirus	Pharmacy	INACTIVE
+C-007	Sunridge Distribution	Western Greece	Wholesaler	ACTIVE
+C-008	Blue Harbor Pharmacy	Attica	Pharmacy	ACTIVE
