@@ -116,3 +116,68 @@ individually using the original synthetic dataset.
 - Large dataset scalability
 - Full regression testing
 - Dashboard integration
+
+## Integrated Processing and Scalability Testing
+
+The V2 architecture consolidates sales reporting, data quality,
+exception reporting, reconciliation and sales readiness into
+a single Power Query output.
+
+### Architecture
+
+| Metric | V1 | V2 |
+|---|---:|---:|
+| Power Queries | 50 | 18 |
+| Quality checks | 14 | 14 |
+| Sales report columns | 10 | 16 |
+| Power Query reporting outputs | 5 | 1 |
+
+### Full Refresh All benchmarks
+
+| Sales lines | First | Second | Third | Average |
+|---|---:|---:|---:|---:|
+| 24 | 9.5 s | 2.0 s | 2.5 s | 4.7 s |
+| 1,000 | 10 s | 3 s | 5 s | 6 s |
+| 10,000 | 25 s | 21 s | 29 s | 25 s |
+| 100,000 | 220 s | 218 s | 217 s | 218.3 s |
+
+### Financial validation at 100,000 lines
+
+| Metric | Verified result |
+|---|---:|
+| Order lines | 100,000 |
+| Orders | 50,000 |
+| Units | 650,047 |
+| Net sales EUR | 12,274,319.80 |
+| Quality checks passed | 14/14 |
+| Reconciliation checks passed | 4/4 |
+| Exceptions | 0 |
+| Sales status | READY |
+
+### Reproducibility
+
+Run the following command from the repository root:
+
+    python scripts/generate_benchmarks.py
+
+The generator creates isolated benchmark directories,
+deterministic synthetic transactions and independently
+calculated financial control totals.
+
+The original input files remain unchanged.
+
+### Performance assessment
+
+The initial baseline refresh decreased from approximately
+240 seconds in V1 to 9.5 seconds in V2.
+
+The integrated V2 pipeline processed 10,000 sales lines
+in 25 seconds on average and successfully reconciled
+100,000 sales lines.
+
+The 100,000-line benchmark exceeded the initial target
+of 120 seconds. Further optimization remains possible.
+
+These results describe the tested hardware, synthetic
+data and current workbook configuration before final
+dashboard integration.
