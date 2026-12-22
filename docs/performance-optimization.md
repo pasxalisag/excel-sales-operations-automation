@@ -84,3 +84,35 @@ required before drawing scalability conclusions.
 - Performance tests with 1,000, 10,000 and 100,000 rows
 - Functional regression testing
 - Dashboard integration
+
+## Second development checkpoint
+
+The reporting functions have been implemented and tested
+individually using the original synthetic dataset.
+
+### Additional performance benchmarks
+
+| Processing stage | First refresh | Second refresh |
+|---|---:|---:|
+| Exception report | 9.5 s | 1.0 s |
+| Sales report | 9.5 s | 1.0 s |
+| Automated reconciliation | 11.0 s | 2.0 s |
+
+### Additional functional tests
+
+| Test scenario | Result |
+|---|---|
+| Empty exception report with preserved schema | PASS |
+| Six simultaneous exceptions | PASS |
+| Multiple violations on the same sales line | PASS |
+| Duplicate note preservation | PASS |
+| Sales report with 16 columns | PASS |
+| Four reconciliation metrics | PASS |
+| Detection of EUR 0.01 discrepancy | PASS |
+
+### Remaining validation
+
+- Integrated reporting performance
+- Large dataset scalability
+- Full regression testing
+- Dashboard integration
