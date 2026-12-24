@@ -1,41 +1,49 @@
 # Excel sales operations automation
 
-A sales coordinator receives monthly exports and maintains delivery notes by hand. This Excel workbook joins the files, checks customer and product references, and compares the published sales report with the input. All records are synthetic.
+A sales coordinator receives one ERP export per month and records delivery notes against individual order lines. [Sales_Operations_V2.xlsx](Sales_Operations_V2.xlsx) combines the exports, checks customer and product references, and reconciles the results before showing sales on the dashboard. All data is fictional.
 
-| January–February 2025 | Order lines | Orders | Units | Net sales |
-|---|---:|---:|---:|---:|
-| Source and saved report | 24 | 12 | 165 | €3,059.50 |
+**Example decision.** A note with an unknown line ID creates a warning. A zero quantity blocks the sales report. The Exceptions sheet identifies the offending field and value so the operator can correct the source and refresh again.
 
-## Run the sample
+## Run the four-month demo
 
-1. Download and extract the entire project. Keep [Sales_Operations.xlsx](Sales_Operations.xlsx) beside the [data](data) folder. Open it locally in Excel for Windows with Power Query and TEXTBEFORE support.
-2. Check Config!B3 after calculation. The named cell SalesFolderPath should end in `data\sales`. The two tab-separated master files live in [data/master](data/master).
-3. Select **Data → Refresh All** and wait for completion. Verify READY in Config, 14 PASS in Data Quality, CLEAR in Exceptions and four matched metrics in Reconciliation. Stale values can remain visible after a failed refresh.
-4. To prove that the workbook reads fresh data, copy [March](data/refresh_test/Sales_2025_03.txt) into [data/sales](data/sales) once and refresh. Expect **36 lines, 18 orders, 251 units and €4,901.25**. Remove the copy and refresh to restore the baseline.
+1. Download and extract the whole project. Open the V2 workbook locally in Excel for Windows. Use a Microsoft 365 installation with Power Query and modern functions including TEXTBEFORE, FILTER, MAP, HSTACK and TAKE. Python is optional.
+2. Keep the workbook beside the data folder. After recalculation, confirm that Config!B3 (SalesFolderPath) points to the local [data/sales_v2](data/sales_v2) directory. The [master files](data/master) are shared with V1.
+3. Select **Data → Refresh All** and wait for completion. If Excel reports a refresh error, discard the displayed totals until a successful refresh. Saved values can remain visible.
+4. On Dashboard, check **14/14 quality checks**, **4/4 reconciliation checks** and **READY**. Reset all three Sales filters to **All** before comparing totals.
 
-## What happens when the source changes?
+| January–April 2025 | Lines | Orders | Units | Net sales | Average order |
+|---|---:|---:|---:|---:|---:|
+| V2 sample | 48 | 24 | 333 | €6,193.60 | €258.07 |
 
-Order SO-202501-004 contains two lines. Only line 02 carries “Confirm delivery date”. Add a second note for that same LineID in the Notes table and refresh. The report should leave the ambiguous note blank, flag both note rows and keep the order total at €420.20. Remove the added row and refresh.
+April repeats January's products, quantities and prices with April dates and fresh IDs. This tests automatic month expansion. The sample is unsuitable for estimating seasonal trends.
 
-| Control | What the operator sees |
+## Explore the report
+
+| Sheet | What to do |
 |---|---|
-| 8 critical checks | Duplicate or missing line keys, missing required IDs, invalid quantities, unit prices or dates, and missing customer or product references block sales publication. |
-| 6 warnings | Inactive customers or products, invalid standard prices and three note checks surface issues while valid sales remain visible. |
-| Reconciliation | Source and report are compared on lines, distinct orders, units and net sales. The dashboard requires readiness and a passing reconciliation. |
+| Dashboard | Review monthly sales, category totals, channel share and the top five customers. Use the bottom links to open the reports. |
+| Sales | Combine customer, channel and category filters. Sales, distinct orders and units follow the selected lines. |
+| Data Quality | Find failed rules and compare source and report totals for lines, orders, units and net sales. |
+| Exceptions | Locate a rejected quantity or a note that did not match a sale. One line can generate multiple exceptions. |
+| Notes | Enter one note per LineID. The sample note belongs to SO-202501-004-02. Keep manual edits out of the Data output. |
 
-For a blocking test in a disposable copy, replace C-002 in the customer master with an unused key. Refresh and check Missing Customer Reference and BLOCKED. Restore the original key, refresh and check all four metrics again.
+**Try a refresh in a disposable copy.** Move Sales_2025_04.txt outside the import folder and refresh. Check for 36 lines, 18 orders, 251 units and €4,901.25. Return the file and refresh to restore the four-month totals. For another month, use a unique Sales_*.txt export with the same seven headers and stable line IDs.
 
-## Source and verification
+## Implementation and verification
 
-- [Requirements](docs/requirements.md) and [master data checks](docs/master-data.md) describe the workflow and recovery cases.
-- Python is optional for Excel. Run `python scripts/check.py` from the repository root to verify the synthetic sales inputs independently. Use `python scripts/sample.py` only in a disposable copy to regenerate the monthly exports.
-- After saving a workbook change, run `python scripts/export_m.py` to regenerate the M snapshot, then `python scripts/export_m.py --check` to compare it with the workbook. The exporter expects this six-sheet, 50-query version and normalizes whitespace at line ends. Update the inventory checks if the design changes. The script reads the Excel file without changing it.
-- Run `test_QualityRuleRegistry` and `test_ExceptionRegression` in Excel after changing rules. Review the failing metric or record before publishing. The Python checks do not execute Power Query.
+[18 Power Query definitions](power_query/v2/queries) produce a single Excel table. The dashboard reads separate sales, quality, exceptions, reconciliation and status records from that table. See the [architecture and operator tests](docs/v2-guide.md) for the controls and recovery steps.
 
-## Implementation and limits
+Run these commands from the repository root with Python 3.10+ and the standard library.
 
-[Section1.m](power_query/Section1.m) is a source snapshot of all 50 embedded Power Query definitions. Excel reads the embedded queries. Editing the snapshot alone does not update the workbook. The registry ctl_QualityRules supplies checks to the quality report and exceptions. ctl_SalesReady requires a nonempty sales source, valid severities and a passing set of critical checks. Test queries run separately.
+```powershell
+python scripts/check_v2.py
+python scripts/export_m_v2.py --check
+```
 
-Use the seven input columns shown in the [January file](data/sales/Sales_2025_01.txt). Prices use whole cents. Keep a single copy of each sales file in the import folder and preserve LineID across refreshes.
+The first command verifies the fixed four-month source sample. The second compares the saved workbook's M code with the exported files. Verify Excel refresh, dashboard formulas and charts in Excel.
 
-**Performance limitation.** First refreshes took several minutes in development, even on this small sample. Verify the results after a full refresh on the target machine. No throughput guarantee is implied.
+[Performance measurements](docs/performance-optimization.md) include a 10,000-line case averaging 25 seconds and a 100,000-line case averaging 218.3 seconds on the development machine. Both measurements predate the final dashboard.
+
+## Earlier version
+
+[Sales_Operations.xlsx](Sales_Operations.xlsx) uses [data/sales](data/sales) with January and February only. Its baseline is **24 lines, 12 orders, 165 units and €3,059.50**. The [V1 instructions](docs/v1-guide.md), [original requirements](docs/requirements.md) and [master data tests](docs/master-data.md) apply to that version. Keep its March refresh test separate from the V2 demo.

@@ -1,23 +1,41 @@
-﻿# Power Query Performance Optimization
+# Refresh performance and reproducibility
 
-## Objective
+## What the measurements cover
 
-Redesign the existing Power Query architecture to reduce
-refresh times while preserving business rules, data quality
-controls and reporting accuracy.
+V2 consolidated the reporting pipeline from 50 to 18 Power Query definitions and retained 14 checks. The integrated workbook had one reporting output when the following Excel Refresh All timings were recorded. The dashboard and interactive Sales filters were added later.
 
-## Architecture comparison
+| Sales lines | Run 1 | Run 2 | Run 3 | Mean |
+|---|---:|---:|---:|---:|
+| 24 | 9.5 s | 2 s | 2.5 s | 4.7 s |
+| 1,000 | 10 s | 3 s | 5 s | 6 s |
+| 10,000 | 25 s | 21 s | 29 s | 25 s |
+| 100,000 | 220 s | 218 s | 217 s | 218.3 s |
 
-| Component | V1 | V2 checkpoint |
-|---|---|---|
-| Power Queries | 50 | 13 |
-| Quality rules | 14 | 14 |
-| Validation approach | Independent QA queries | 3 validation functions |
-| Configuration | Distributed | Centralized |
-| Quality registry | Executable functions | Metadata-driven |
-| Quality gate | Multiple dependencies | Reusable function |
+The 100,000-line case exceeded the 120-second target. Excel reported READY, 14/14 quality checks and 4/4 matching controls. The 10,000-line case is a useful planning reference for this machine. Retest on the intended PC with representative data.
 
-## Benchmark environment
+**Dashboard observation.** Adding April produced 48 sales lines and took approximately 10 seconds in a single manual run. The older V1 observation of about 240 seconds and the V2 pipeline timings cover different workbook configurations. A like-for-like end-to-end speedup has not been measured.
+
+## Repeat the test
+
+Close Sales_Operations_V2.xlsx. Run the [generator](../scripts/generate_benchmarks.py) from the project root using Python 3.10+.
+
+```powershell
+python scripts/generate_benchmarks.py
+```
+
+1. Open the V2-bench-* folder printed by the script next to the repository. Each case contains a workbook copy, data/master and data/sales_v2. Use --data-only to omit workbook copies and verify source totals alone.
+2. The generator takes January and February from the V2 sample and generates additional March lines with seed 42. The 24-line case has no March file. The four-month sample remains unchanged.
+3. Open one workbook copy at a time. Recalculate and confirm Config!B3 points inside that case. Verify the one original note for SO-202501-004-02. Run Refresh All three times and time each to completion. Record the Excel build, hardware and whether the workbook was reopened.
+4. Compare the Data Quality sheet with expected.csv. Check the note appears once and record the results in timings.csv. The script does not launch Excel or record elapsed Excel time.
+
+| Lines | Orders | Units | Net sales | Clean tblResults rows |
+|---:|---:|---:|---:|---:|
+| 24 | 12 | 165 | €3,059.50 | 43 |
+| 1,000 | 500 | 6,421 | €123,308.90 | 1,019 |
+| 10,000 | 5,000 | 64,579 | €1,226,234.60 | 10,019 |
+| 100,000 | 50,000 | 650,047 | €12,274,319.80 | 100,019 |
+
+## Historical development measurements
 
 - Intel Core i7-6700HQ
 - 16 GB RAM
@@ -29,7 +47,7 @@ controls and reporting accuracy.
 - 5 products
 - 1 manual note
 
-## Incremental performance measurements
+### Individual stages at 24 lines
 
 | Processing stage | First refresh | Second refresh |
 |---|---:|---:|
@@ -42,7 +60,7 @@ controls and reporting accuracy.
 | Quality summary | 9.5 s | 1.0 s |
 | Quality gate | 10.0 s | 1.5 s |
 
-## Quality gate comparison
+### Quality gate only
 
 | Version | First refresh | Second refresh |
 |---|---:|---:|
@@ -50,7 +68,7 @@ controls and reporting accuracy.
 | V2 | 10.0 s | 1.5 s |
 | Observed reduction | 95.1% | 92.5% |
 
-## Functional validation
+### Functional validation
 
 | Test scenario | Expected | Result |
 |---|---|---|
@@ -62,7 +80,7 @@ controls and reporting accuracy.
 | Missing note ID | 1 warning | PASS |
 | Unmatched note ID | 1 warning | PASS |
 
-## Limitations
+### Measurement scope
 
 Measurements were collected manually on a small synthetic
 dataset. First refresh refers to refresh after reopening
@@ -72,20 +90,7 @@ Intermediate benchmarks produce different output shapes.
 The quality gate comparison covers individual query refreshes,
 not complete workbook refresh times.
 
-These are preliminary observations. Repeated measurements,
-larger datasets and full reporting regression tests are
-required before drawing scalability conclusions.
-
-## Next milestones
-
-- Exception reporting
-- Automated reconciliation
-- Consolidated reporting output
-- Performance tests with 1,000, 10,000 and 100,000 rows
-- Functional regression testing
-- Dashboard integration
-
-## Second development checkpoint
+### Second development checkpoint
 
 The reporting functions have been implemented and tested
 individually using the original synthetic dataset.
@@ -109,75 +114,3 @@ individually using the original synthetic dataset.
 | Sales report with 16 columns | PASS |
 | Four reconciliation metrics | PASS |
 | Detection of EUR 0.01 discrepancy | PASS |
-
-### Remaining validation
-
-- Integrated reporting performance
-- Large dataset scalability
-- Full regression testing
-- Dashboard integration
-
-## Integrated Processing and Scalability Testing
-
-The V2 architecture consolidates sales reporting, data quality,
-exception reporting, reconciliation and sales readiness into
-a single Power Query output.
-
-### Architecture
-
-| Metric | V1 | V2 |
-|---|---:|---:|
-| Power Queries | 50 | 18 |
-| Quality checks | 14 | 14 |
-| Sales report columns | 10 | 16 |
-| Power Query reporting outputs | 5 | 1 |
-
-### Full Refresh All benchmarks
-
-| Sales lines | First | Second | Third | Average |
-|---|---:|---:|---:|---:|
-| 24 | 9.5 s | 2.0 s | 2.5 s | 4.7 s |
-| 1,000 | 10 s | 3 s | 5 s | 6 s |
-| 10,000 | 25 s | 21 s | 29 s | 25 s |
-| 100,000 | 220 s | 218 s | 217 s | 218.3 s |
-
-### Financial validation at 100,000 lines
-
-| Metric | Verified result |
-|---|---:|
-| Order lines | 100,000 |
-| Orders | 50,000 |
-| Units | 650,047 |
-| Net sales EUR | 12,274,319.80 |
-| Quality checks passed | 14/14 |
-| Reconciliation checks passed | 4/4 |
-| Exceptions | 0 |
-| Sales status | READY |
-
-### Reproducibility
-
-Run the following command from the repository root:
-
-    python scripts/generate_benchmarks.py
-
-The generator creates isolated benchmark directories,
-deterministic synthetic transactions and independently
-calculated financial control totals.
-
-The original input files remain unchanged.
-
-### Performance assessment
-
-The initial baseline refresh decreased from approximately
-240 seconds in V1 to 9.5 seconds in V2.
-
-The integrated V2 pipeline processed 10,000 sales lines
-in 25 seconds on average and successfully reconciled
-100,000 sales lines.
-
-The 100,000-line benchmark exceeded the initial target
-of 120 seconds. Further optimization remains possible.
-
-These results describe the tested hardware, synthetic
-data and current workbook configuration before final
-dashboard integration.

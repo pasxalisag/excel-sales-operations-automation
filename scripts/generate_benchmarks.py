@@ -65,7 +65,7 @@ def verify(case, size):
     customers, prices = active(masters, 'Customer'), active(masters, 'Product')
     lines, orders = set(), {}
     units = cents = 0
-    for path in sorted((case / 'data/sales').glob('Sales_*.txt')):
+    for path in sorted((case / 'data/sales_v2').glob('Sales_*.txt')):
         for row in read(path, FIELDS):
             line, order, day, customer, product, qty, price = (row[k] for k in FIELDS)
             require(line and line not in lines and order, f'Invalid key: {line}')
@@ -104,13 +104,13 @@ def main():
     totals = []
     for size in SIZES:
         case = out / str(size)
-        sales = case / 'data/sales'
+        sales = case / 'data/sales_v2'
         sales.mkdir(parents=True)
         (case / 'data/master').mkdir()
         for name in ['Customers.txt', 'Products.txt']:
             shutil.copyfile(masters / name, case / 'data/master' / name)
         for name in ['Sales_2025_01.txt', 'Sales_2025_02.txt']:
-            shutil.copyfile(root / 'data/sales' / name, sales / name)
+            shutil.copyfile(root / 'data/sales_v2' / name, sales / name)
         create_sales(sales, size, customers, prices)
         result = verify(case, size)
         if not args.data_only:
