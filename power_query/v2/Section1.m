@@ -102,7 +102,7 @@ let
 in
     Combined;
 
-shared test_Performance = let
+shared rpt_Results = let
     // Execute central processing
 
     Result = fnProcessSales(
