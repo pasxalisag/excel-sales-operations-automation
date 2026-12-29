@@ -26,9 +26,9 @@ Create a separate editable Excel table named `Notes` with columns `LineID` and `
 
 ## Acceptance tests
 
-1. **Baseline.** Confirm the January and February controls in the README. Only product P-005 on order SO-202501-004 should show the note. Product P-001 on the same order should remain blank.
+1. **Baseline.** Confirm the January and February controls in the [V1 guide](v1-guide.md). Only product P-005 on order SO-202501-004 should show the note. Product P-001 on the same order should remain blank.
 2. **Reorder.** Sort the source rows by LineID in a test copy, keeping the header first. Refresh. Verify both product lines and the totals.
 3. **New month.** Copy the March export from `data/refresh_test` into `data/sales`. Refresh twice. Both runs must match the January through March controls. The note must appear exactly once.
 4. **Duplicate import.** In a test copy, add a second copy of January under a new filename. Expect 12 conflicting line IDs and a visible warning. Do not publish inflated totals. Remove the extra file and refresh to restore the prior controls.
 
-Pricing rules, larger datasets and management reporting follow after these checks pass.
+For the four-month V2 sample, see the [V2 guide](v2-guide.md).

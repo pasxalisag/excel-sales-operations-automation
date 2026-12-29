@@ -1,4 +1,4 @@
-# Customer and product master data
+# V1 customer and product master data
 
 The workbook reads [Customers.txt](../data/master/Customers.txt) and [Products.txt](../data/master/Products.txt) from the sibling of the sales folder configured in Config!B3. Both exports are fictional, UTF-8 and tab-separated. Keep IDs as text and preserve the original headers.
 
@@ -24,4 +24,4 @@ The separate Missing Required IDs rule catches blank sales IDs. Critical failure
 2. Remove C-002 from the customer export. The baseline should flag two missing references and block publication. Restore the row and refresh.
 3. Set P-005 to INACTIVE. Expect five product warnings on the two-month sample. Restore ACTIVE and refresh.
 4. Duplicate P-005 in Products.txt. Expect a DuplicateKey import error. Discard stale results, restore the original file and refresh again.
-5. Check READY, zero exceptions and all four matched totals against the [baseline](../README.md).
+5. Check READY, zero exceptions and all four matched totals against the [baseline](v1-guide.md).
